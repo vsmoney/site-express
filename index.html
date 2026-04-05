@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Método Site Express | Protocolo de Renda Digital com IA</title>
+    <meta
+      name="description"
+      content="Aprenda a vender sites simples usando IA — mesmo sem saber programar — e transforme isso em renda com negócios locais."
+    />
+    <style>
+      :root {
+        --bg: #060906;
+        --panel: rgba(8, 18, 8, 0.72);
+        --panel-border: rgba(105, 255, 130, 0.35);
+        --text: #e6ffe8;
+        --muted: #9ab8a0;
+        --primary: #39ff75;
+        --primary-soft: #8effa8;
+        --warning: #d8ff5d;
+        --max: 1120px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        font-family: "Inter", "Segoe UI", Roboto, system-ui, -apple-system, sans-serif;
+        color: var(--text);
+        background: var(--bg);
+        scroll-behavior: smooth;
+      }
+
+      body::before,
+      body::after {
+        content: "";
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: -2;
+      }
+
+      body::before {
+        background:
+          radial-gradient(circle at 20% 10%, rgba(57, 255, 117, 0.15), transparent 34%),
+          radial-gradient(circle at 80% 30%, rgba(57, 255, 117, 0.12), transparent 40%),
+          linear-gradient(rgba(57, 255, 117, 0.06) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(57, 255, 117, 0.06) 1px, transparent 1px),
+          #030503;
+        background-size: auto, auto, 32px 32px, 32px 32px, auto;
+      }
+
+      body::after {
+        z-index: -1;
+        opacity: 0.15;
+        background: repeating-linear-gradient(
+          to bottom,
+          rgba(57, 255, 117, 0.08),
+          rgba(57, 255, 117, 0.08) 1px,
+          transparent 2px,
+          transparent 4px
+        );
+      }
+
+      .code-rain {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: -1;
+        overflow: hidden;
+        opacity: 0.16;
+      }
+
+      .code-rain span {
+        position: absolute;
+        top: -30%;
+        color: var(--primary);
+        font-size: 12px;
+        letter-spacing: 1px;
+        animation: rain linear infinite;
+      }
+
+      @keyframes rain {
+        from {
+          transform: translateY(-20vh);
+        }
+        to {
+          transform: translateY(140vh);
+        }
+      }
+
+      .container {
+        width: min(100% - 2rem, var(--max));
+        margin-inline: auto;
+      }
+
+      .label {
+        display: inline-flex;
+        border: 1px solid var(--panel-border);
+        border-radius: 999px;
+        padding: 0.25rem 0.75rem;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        color: var(--primary-soft);
+        background: rgba(57, 255, 117, 0.08);
+      }
+
+      .hero {
+        padding: 6rem 0 3rem;
+      }
+
+      .hero-grid {
+        display: grid;
+        gap: 1.5rem;
+        align-items: center;
+      }
+
+      h1,
+      h2,
+      h3 {
+        margin: 0 0 1rem;
+        line-height: 1.1;
+      }
+
+      h1 {
+        font-size: clamp(2rem, 4vw, 3.5rem);
+        text-shadow: 0 0 22px rgba(57, 255, 117, 0.33);
+      }
+
+      h2 {
+        font-size: clamp(1.5rem, 3vw, 2.3rem);
+      }
+
+      p {
+        color: var(--muted);
+        line-height: 1.65;
+      }
+
+      .panel {
+        border: 1px solid var(--panel-border);
+        background: var(--panel);
+        backdrop-filter: blur(6px);
+        border-radius: 16px;
+        padding: 1.1rem;
+        box-shadow: inset 0 0 0 1px rgba(57, 255, 117, 0.12), 0 0 25px rgba(57, 255, 117, 0.12);
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+      }
+
+      .panel:hover {
+        transform: translateY(-2px);
+        box-shadow: inset 0 0 0 1px rgba(57, 255, 117, 0.2), 0 0 35px rgba(57, 255, 117, 0.2);
+      }
+
+      .cta {
+        display: inline-block;
+        margin-top: 1rem;
+        text-decoration: none;
+        font-weight: 700;
+        color: #032406;
+        background: linear-gradient(180deg, #9dffb9, #39ff75);
+        border: 1px solid rgba(57, 255, 117, 0.9);
+        border-radius: 12px;
+        padding: 0.9rem 1.2rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        box-shadow: 0 0 22px rgba(57, 255, 117, 0.55);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      .cta:hover {
+        transform: translateY(-2px) scale(1.01);
+        box-shadow: 0 0 30px rgba(57, 255, 117, 0.8);
+      }
+
+      .microcopy {
+        color: var(--primary-soft);
+        font-size: 0.86rem;
+        margin-top: 0.7rem;
+      }
+
+      section {
+        padding: 3rem 0;
+      }
+
+      .cards {
+        display: grid;
+        gap: 1rem;
+      }
+
+      .two-col {
+        display: grid;
+        gap: 1rem;
+      }
+
+      .module-title {
+        color: var(--warning);
+        margin-bottom: 0.5rem;
+      }
+
+      .small-tag {
+        margin-top: 1rem;
+        color: var(--primary);
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+      }
+
+      .price {
+        font-size: 2rem;
+        color: var(--primary);
+        font-weight: 800;
+      }
+
+      .old-price {
+        text-decoration: line-through;
+        opacity: 0.7;
+      }
+
+      .faq-item summary {
+        cursor: pointer;
+        font-weight: 700;
+        color: #d4ffe0;
+      }
+
+      .faq-item {
+        margin-bottom: 0.7rem;
+      }
+
+      footer {
+        padding: 2rem 0 3rem;
+        text-align: center;
+        color: #7ea385;
+        font-size: 0.85rem;
+      }
+
+      @media (min-width: 860px) {
+        .hero-grid {
+          grid-template-columns: 1.2fr 0.8fr;
+        }
+
+        .cards.cols-2 {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .cards.cols-3 {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .two-col {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="code-rain" aria-hidden="true" id="codeRain"></div>
+
+    <header class="hero">
+      <div class="container hero-grid">
+        <div>
+          <span class="label">[ ACESSO LIBERADO AO PROTOCOLO ]</span>
+          <h1>Transforme IA em dinheiro vendendo sites simples — mesmo sem saber programar</h1>
+          <p>
+            Um método direto para criar, vender e entregar páginas para negócios locais usando
+            ferramentas simples, IA e estratégia prática. Sem enrolação técnica. Sem precisar virar dev.
+          </p>
+          <a class="cta" href="#oferta">QUERO ACESSAR O MÉTODO</a>
+          <div class="microcopy">Acesso imediato • Pagamento único • Método prático • Aplicação rápida</div>
+          <div class="small-tag">PROTOCOLO ATIVADO • EXECUÇÃO &gt; TEORIA</div>
+        </div>
+
+        <aside class="panel">
+          <div class="label">SYSTEM ONLINE</div>
+          <h3 style="margin-top: 0.9rem">SISTEMA ATIVADO</h3>
+          <ul>
+            <li>Nichos validados</li>
+            <li>Estrutura de oferta</li>
+            <li>Scripts de abordagem</li>
+            <li>Prompts com IA</li>
+            <li>Execução sem código</li>
+            <li>Modelo de renda aplicável</li>
+          </ul>
+          <p>
+            Enquanto a maioria complica e trava tentando aprender tudo, você entra no jogo com um
+            modelo simples, vendável e rápido de aplicar.
+          </p>
+        </aside>
+      </div>
+    </header>
+
+    <main>
+      <section>
+        <div class="container">
+          <span class="label">LOCAL MARKET SIGNAL</span>
+          <h2>A maioria tenta ganhar dinheiro online do jeito mais difícil possível</h2>
+          <p>
+            Tem gente tentando criar SaaS, aprender programação do zero, montar agência complexa ou
+            vender coisa que ninguém entende. Enquanto isso, existe um mercado ignorado e extremamente
+            simples: negócios locais que precisam de presença digital, organização e uma página que gere
+            confiança e contato.
+          </p>
+          <p>
+            Barbearias. Estéticas. Restaurantes. Imobiliárias. Prestadores de serviço. Todos eles
+            precisam aparecer melhor, vender melhor e transformar visita em mensagem.
+          </p>
+          <p>
+            E aqui está a parte interessante: você não precisa ser programador para vender isso. Hoje,
+            com IA e ferramentas no-code, ficou possível criar páginas rápidas, visuais e funcionais sem
+            entrar em código pesado.
+          </p>
+
+          <div class="cards cols-2">
+            <article class="panel"><h3>Oportunidade real</h3><p>Negócios locais ainda compram esse tipo de solução.</p></article>
+            <article class="panel"><h3>Baixa barreira</h3><p>Você não precisa dominar programação para começar.</p></article>
+            <article class="panel"><h3>Aplicação rápida</h3><p>É um modelo simples de aprender e vender.</p></article>
+            <article class="panel"><h3>Potencial de caixa</h3><p>Você pode monetizar com produto, serviço e mensalidade.</p></article>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="container">
+          <span class="label">REVENUE PROTOCOL</span>
+          <h2>O protocolo para transformar ferramentas simples em renda</h2>
+          <p>Dentro do Método Site Express, você vai aprender o caminho mais direto para entrar nesse mercado sem ficar preso em teoria.</p>
+          <div class="cards cols-3">
+            <article class="panel"><h3>01. Como encontrar negócios que compram</h3><p>Aprenda a identificar nichos locais com demanda real e baixa estrutura digital.</p></article>
+            <article class="panel"><h3>02. Como criar páginas usando IA</h3><p>Use inteligência artificial e ferramentas prontas para montar páginas com aparência profissional.</p></article>
+            <article class="panel"><h3>03. Como abordar sem parecer amador</h3><p>Tenha scripts e lógica comercial para iniciar conversas e gerar interesse.</p></article>
+            <article class="panel"><h3>04. Como cobrar pelo serviço</h3><p>Saiba estruturar oferta, apresentar valor e parar de travar na hora do preço.</p></article>
+            <article class="panel"><h3>05. Como entregar rápido</h3><p>Crie um processo simples para executar sem bagunça e sem depender de conhecimento técnico avançado.</p></article>
+            <article class="panel"><h3>06. Como escalar isso para renda</h3><p>Transforme uma habilidade prática em fonte de caixa, recorrência e oportunidade maior.</p></article>
+          </div>
+          <a class="cta" href="#oferta">QUERO ACESSAR O MÉTODO</a>
+        </div>
+      </section>
+
+      <section>
+        <div class="container">
+          <span class="label">NO CODE MODE</span>
+          <h2>Esse método foi feito para quem quer entrar no jogo sem complicar</h2>
+          <div class="cards cols-3">
+            <article class="panel"><h3>Para quem quer renda extra de verdade</h3><p>Sem depender de fórmula mágica ou promessa absurda.</p></article>
+            <article class="panel"><h3>Para quem quer começar no digital</h3><p>Mesmo saindo do absoluto zero.</p></article>
+            <article class="panel"><h3>Para quem não sabe programar</h3><p>O mercado paga por solução, não por diploma técnico.</p></article>
+            <article class="panel"><h3>Para quem quer usar IA de forma prática</h3><p>Sem virar refém de ferramenta e tutorial infinito.</p></article>
+            <article class="panel"><h3>Para quem quer vender serviço online</h3><p>Com algo simples, útil e fácil de apresentar.</p></article>
+            <article class="panel"><h3>Para quem quer levantar caixa rápido</h3><p>E transformar isso em operação maior depois.</p></article>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="container">
+          <span class="label">ARQUITETURA INTERNA</span>
+          <h2>Arquitetura interna do Método Site Express</h2>
+          <p>Tudo organizado em módulos diretos, pensados para aplicação rápida no mundo real.</p>
+          <div class="cards cols-2">
+            <article class="panel"><h3 class="module-title">Módulo 01 — O jogo real</h3><p>Entenda o mercado, a oportunidade e como posicionar essa habilidade de forma comercial.</p></article>
+            <article class="panel"><h3 class="module-title">Módulo 02 — Nichos que compram fácil</h3><p>Veja quais segmentos têm maior chance de comprar páginas e sites simples.</p></article>
+            <article class="panel"><h3 class="module-title">Módulo 03 — Como montar sem programar</h3><p>Aprenda a usar IA e ferramentas no-code para criar páginas com velocidade.</p></article>
+            <article class="panel"><h3 class="module-title">Módulo 04 — Como encontrar clientes</h3><p>Descubra canais simples para buscar demanda sem depender de tráfego pago.</p></article>
+            <article class="panel"><h3 class="module-title">Módulo 05 — Como abordar e fechar</h3><p>Scripts, lógica de conversa, proposta e condução para transformar interesse em venda.</p></article>
+            <article class="panel"><h3 class="module-title">Módulo 06 — Como entregar rápido</h3><p>Organize o processo para executar com agilidade e passar percepção profissional.</p></article>
+            <article class="panel"><h3 class="module-title">Módulo 07 — Como escalar</h3><p>Entenda como cobrar manutenção, criar recorrência e montar uma base de clientes.</p></article>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="container">
+          <span class="label">ACCESS GRANTED</span>
+          <h2>Recursos extras para acelerar sua execução</h2>
+          <p>Além do método principal, você recebe materiais criados para encurtar o caminho.</p>
+          <div class="cards cols-2">
+            <article class="panel"><h3>Bônus 01 — 50 nichos que compram site rápido</h3><p>Uma lista estratégica para você não perder tempo indo atrás do público errado.</p></article>
+            <article class="panel"><h3>Bônus 02 — 25 prompts prontos para criar sites com IA</h3><p>Prompts pensados para agilizar estrutura, copy e organização das páginas.</p></article>
+            <article class="panel"><h3>Bônus 03 — Scripts de abordagem no WhatsApp</h3><p>Mensagens prontas para iniciar contato com mais clareza e conversão.</p></article>
+            <article class="panel"><h3>Bônus 04 — Modelo de proposta comercial</h3><p>Uma estrutura simples para apresentar sua oferta com mais profissionalismo.</p></article>
+            <article class="panel"><h3>Bônus 05 — Checklist de entrega em 24h</h3><p>Um fluxo objetivo para executar sem esquecer nada.</p></article>
+          </div>
+          <p class="small-tag">Menos tempo quebrando cabeça. Mais tempo executando.</p>
+        </div>
+      </section>
+
+      <section>
+        <div class="container">
+          <span class="label">TRANSFORMAÇÃO</span>
+          <h2>Você não precisa continuar travado entre excesso de informação e zero execução</h2>
+          <div class="two-col">
+            <article class="panel">
+              <h3>Antes</h3>
+              <ul>
+                <li>Querendo ganhar dinheiro online, mas sem direção</li>
+                <li>Perdido em conteúdo demais</li>
+                <li>Achando que precisa virar programador</li>
+                <li>Sem saber o que vender</li>
+                <li>Travando na parte técnica</li>
+                <li>Sem modelo simples de oferta</li>
+              </ul>
+            </article>
+            <article class="panel">
+              <h3>Depois</h3>
+              <ul>
+                <li>Com uma habilidade prática e vendável</li>
+                <li>Sabendo o que oferecer para negócios locais</li>
+                <li>Usando IA como alavanca, não como distração</li>
+                <li>Com uma rota clara para abordar, vender e entregar</li>
+                <li>Com potencial real de gerar caixa</li>
+                <li>Construindo uma base para algo maior</li>
+              </ul>
+            </article>
+          </div>
+          <p><strong>Não é sobre aprender tudo. É sobre aprender o suficiente para vender algo útil.</strong></p>
+        </div>
+      </section>
+
+      <section id="oferta">
+        <div class="container panel">
+          <span class="label">SINAL DE OPORTUNIDADE DETECTADO</span>
+          <h2>Acesse agora o Método Site Express</h2>
+          <p>Entre com um método direto, prático e pensado para transformar ferramentas simples em renda.</p>
+          <ul>
+            <li>Acesso ao Método Site Express</li>
+            <li>7 módulos objetivos</li>
+            <li>5 bônus práticos</li>
+            <li>Acesso imediato</li>
+            <li>Aplicação simples</li>
+            <li>Visão de produto + serviço + recorrência</li>
+          </ul>
+          <p class="old-price">De: R$ 97,00</p>
+          <p class="price">Hoje por: R$ 27,00</p>
+          <a class="cta" href="#">QUERO ACESSAR AGORA</a>
+          <div class="microcopy">Pagamento único • Liberação imediata • Sem mensalidade</div>
+          <p class="small-tag">RISCO MÍNIMO / ACESSO IMEDIATO</p>
+          <p>Um valor baixo para entrar, aprender e começar a aplicar sem complicação.</p>
+        </div>
+      </section>
+
+      <section>
+        <div class="container">
+          <span class="label">FAQ</span>
+          <h2>Perguntas frequentes</h2>
+          <details class="panel faq-item" open>
+            <summary>Preciso saber programar?</summary>
+            <p>Não. O método foi pensado justamente para quem quer entrar nesse mercado sem depender de programação avançada.</p>
+          </details>
+          <details class="panel faq-item">
+            <summary>Isso funciona para iniciantes?</summary>
+            <p>Sim. A estrutura é simples, direta e feita para quem quer começar do zero com clareza.</p>
+          </details>
+          <details class="panel faq-item">
+            <summary>Em quanto tempo consigo aplicar?</summary>
+            <p>Você pode começar a entender a lógica e estruturar sua operação rapidamente, desde que execute o que for ensinado.</p>
+          </details>
+          <details class="panel faq-item">
+            <summary>Vou aprender a conseguir clientes?</summary>
+            <p>Sim. O método inclui a parte de encontrar nichos, abordagem, scripts e lógica comercial.</p>
+          </details>
+          <details class="panel faq-item">
+            <summary>O acesso é imediato?</summary>
+            <p>Sim. Após a confirmação do pagamento, o acesso é liberado.</p>
+          </details>
+          <details class="panel faq-item">
+            <summary>Isso serve para qualquer cidade?</summary>
+            <p>Sim. O mercado local existe em qualquer região. A lógica pode ser adaptada para diferentes cidades e nichos.</p>
+          </details>
+          <details class="panel faq-item">
+            <summary>Quais ferramentas posso usar?</summary>
+            <p>Você poderá aplicar com ferramentas simples, IA e plataformas no-code, sem depender de stack complexa.</p>
+          </details>
+        </div>
+      </section>
+
+      <section>
+        <div class="container panel" style="text-align: center">
+          <span class="label">MERCADO LOCAL EM ABERTO</span>
+          <h2>Você não precisa complicar para começar a fazer dinheiro na internet</h2>
+          <p>Enquanto muita gente trava tentando parecer especialista, você pode entrar com uma solução simples, útil e comercial.</p>
+          <a class="cta" href="#oferta">COMEÇAR AGORA</a>
+          <p class="small-tag">A oportunidade não está em saber tudo. Está em saber montar algo que o mercado compra.</p>
+          <p class="microcopy">SEM DEV. SEM DESCULPA. • SISTEMA PRONTO PARA ESCALA</p>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      MÉTODO SITE EXPRESS • NO-CODE // IA // RENDA • ACESSO RÁPIDO
+    </footer>
+
+    <script>
+      const rain = document.getElementById("codeRain");
+      const symbols = ["101101", "IA", "NCM", "$", "CTRL", "SITE", "PUSH", "NODE", "RUN", "LOCAL"];
+
+      for (let i = 0; i < 38; i += 1) {
+        const column = document.createElement("span");
+        column.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+        column.style.left = `${Math.random() * 100}%`;
+        column.style.animationDuration = `${5 + Math.random() * 8}s`;
+        column.style.animationDelay = `${Math.random() * 4}s`;
+        rain.appendChild(column);
+      }
+    </script>
+  </body>
+</html>
